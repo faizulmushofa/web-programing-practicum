@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class RegisterRequest extends FormRequest
 {
@@ -17,8 +18,8 @@ class RegisterRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * Catatan: 'role' sengaja TIDAK divalidasi/dibaca dari request agar
-     * pengguna tidak bisa mendaftar langsung sebagai creator (privilege escalation).
+     * Hanya role 'user' dan 'creator' yang diizinkan saat register;
+     * role 'admin' tetap ditolak untuk mencegah privilege escalation.
      *
      * @return array<string, mixed>
      */
@@ -28,6 +29,7 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
+            'role' => ['sometimes', 'string', Rule::in(['user', 'creator'])],
         ];
     }
 
@@ -43,6 +45,7 @@ class RegisterRequest extends FormRequest
             'email.unique' => 'Email already exists',
             'password.required' => 'Password is required',
             'password.min' => 'Password must be at least 8 characters',
+            'role.in' => 'Role must be user or creator',
         ];
     }
 }

@@ -116,6 +116,7 @@ export function initAuth(onAuthChange) {
         try {
             const name = document.querySelector('#register-name').value.trim();
             const email = document.querySelector('#register-email').value.trim();
+            const role = document.querySelector('#register-role')?.value || 'user';
             const password = document.querySelector('#register-password').value;
             const confirmPassword = document.querySelector('#register-password-confirm').value;
 
@@ -124,7 +125,7 @@ export function initAuth(onAuthChange) {
                 return;
             }
 
-            await authApi.register({ name, email, password });
+            await authApi.register({ name, email, password, role });
             const loginRes = await authApi.login({ email, password });
 
             setToken(loginRes.token);

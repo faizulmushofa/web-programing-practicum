@@ -58,16 +58,24 @@ it('registers a new user with role default user (A1)', function () {
     expect(Hash::check('password123', $user->password))->toBeTrue();
 });
 
-it('ignores role from register payload — cannot self-register as creator (A3)', function () {
+it('allows registering as user or creator but rejects admin role (A3)', function () {
     $this->postJson('/api/auth/register', [
-        'name' => 'Sneaky',
-        'email' => 'sneaky@example.com',
+        'name' => 'New Creator',
+        'email' => 'newcreator@example.com',
         'password' => 'password123',
         'role' => 'creator',
         'role_id' => 999,
     ])->assertStatus(201);
 
-    expect(User::where('email', 'sneaky@example.com')->first()?->role?->name)->toBe('user');
+    expect(User::where('email', 'newcreator@example.com')->first()?->role?->name)->toBe('creator');
+
+    $this->postJson('/api/auth/register', [
+        'name' => 'Sneaky Admin',
+        'email' => 'sneaky@example.com',
+        'password' => 'password123',
+        'role' => 'admin',
+    ])->assertStatus(422)
+        ->assertJsonValidationErrors('role');
 });
 
 it('rejects duplicate email on register (A2)', function () {

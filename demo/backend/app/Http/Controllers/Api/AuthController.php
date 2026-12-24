@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 
@@ -18,11 +19,15 @@ class AuthController extends Controller
      */
     public function register(RegisterRequest $request): JsonResponse
     {
-        $user = User::create([
+        $roleName = $request->input('role', 'user');
+        $roleId = Role::firstOrCreate(['name' => $roleName])->id;
+
+        $user = new User([
             'name' => $request->name,
             'email' => $request->email,
             'password' => $request->password,
         ]);
+        $user->forceFill(['role_id' => $roleId])->save();
 
         return response()->json([
             'message' => 'User registered successfully',
