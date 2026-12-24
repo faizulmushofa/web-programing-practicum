@@ -131,4 +131,13 @@ Base URL default: `http://localhost:8000/api`
 
 ## Postman Collection
 
-File pengujian API tersedia di [`backend/postman/FlipPlay_Modul5.postman_collection.json`](backend/postman/FlipPlay_Modul5.postman_collection.json) (beserta fixture upload di `backend/postman/fixtures/`).
+File pengujian API tersedia di [`backend/postman/FlipPlay_Modul5.postman_collection.json`](backend/postman/FlipPlay_Modul5.postman_collection.json) (beserta panduan lengkap di [`backend/postman/README.md`](backend/postman/README.md) dan fixture upload di `backend/postman/fixtures/`).
+
+### Cara Pakai Postman
+1. **Import** file `backend/postman/FlipPlay_Modul5.postman_collection.json` ke Postman.
+2. Atur variable **`base_url`**:
+   - Lokal / Docker: `http://localhost:8000`
+   - Production (Fly.io): `https://flip-play.fly.dev`
+3. Jalankan request di folder **Auth** (`Login Admin`, `Login Creator1`, `Login User1`) lalu salin `token` ke header `Authorization: Bearer <token>` pada folder masing-masing.
+4. Uji folder **Media Katalog**, **Creator Studio** (lampirkan file dari `backend/postman/fixtures/` untuk upload `thumbnail`), **Bookmark**, dan **Admin - Users & Roles**.
+5. Jalankan **Auth → Logout** paling akhir untuk menguji token blacklist (`401` jika dipakai ulang).
