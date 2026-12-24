@@ -96,6 +96,12 @@ export function initAuth(onAuthChange) {
     loginForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
         authError?.classList.add('hidden');
+        const submitBtn = loginForm.querySelector('button[type="submit"]');
+        const originalText = submitBtn?.textContent;
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Signing in...';
+        }
 
         try {
             const email = document.querySelector('#login-email').value.trim();
@@ -106,12 +112,18 @@ export function initAuth(onAuthChange) {
             window.location.href = '/discover.html';
         } catch (err) {
             showAuthError(err.message);
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
         }
     });
 
     registerForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
         authError?.classList.add('hidden');
+        const submitBtn = registerForm.querySelector('button[type="submit"]');
+        const originalText = submitBtn?.textContent;
 
         try {
             const name = document.querySelector('#register-name').value.trim();
@@ -125,6 +137,11 @@ export function initAuth(onAuthChange) {
                 return;
             }
 
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Registering...';
+            }
+
             await authApi.register({ name, email, password, role });
             const loginRes = await authApi.login({ email, password });
 
@@ -132,6 +149,10 @@ export function initAuth(onAuthChange) {
             window.location.href = '/discover.html';
         } catch (err) {
             showAuthError(err.message);
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
         }
     });
 

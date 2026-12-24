@@ -99,6 +99,13 @@ export async function renderAdminPage(onCatalogChanged) {
         const form = container.querySelector('#admin-user-form');
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn?.textContent;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Saving...';
+            }
+
             const payload = {
                 name: form.name.value.trim(),
                 email: form.email.value.trim(),
@@ -120,6 +127,10 @@ export async function renderAdminPage(onCatalogChanged) {
                 await render();
             } catch (err) {
                 setStatus(err.message, true);
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                }
             }
         });
 

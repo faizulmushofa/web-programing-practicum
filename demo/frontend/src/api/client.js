@@ -51,8 +51,11 @@ export async function apiFetch(path, options = {}) {
     const json = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-        const firstError = json?.errors ? Object.values(json.errors).flat()[0] : null;
-        throw new Error(firstError || json?.message || `Request failed (${response.status})`);
+        const validationErrors = json?.errors ? Object.values(json.errors).flat() : [];
+        const message = validationErrors.length
+            ? validationErrors.join(' | ')
+            : (json?.message || `Request failed (${response.status})`);
+        throw new Error(message);
     }
 
     return json;

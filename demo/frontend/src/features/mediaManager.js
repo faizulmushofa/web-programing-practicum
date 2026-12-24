@@ -62,6 +62,12 @@ export async function renderMediaManagerInto(container, setStatus, api, onCatalo
             form.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const fd = cleanFormData(form);
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const originalText = submitBtn?.textContent;
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = editingId ? 'Saving...' : 'Uploading...';
+                }
 
                 try {
                     if (editingId) {
@@ -76,6 +82,10 @@ export async function renderMediaManagerInto(container, setStatus, api, onCatalo
                     await render();
                 } catch (err) {
                     setStatus(err.message, true);
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = originalText;
+                    }
                 }
             });
 
