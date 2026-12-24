@@ -4,13 +4,14 @@ RUN apk add --no-cache \
     bash \
     sqlite \
     sqlite-dev \
+    postgresql-dev \
     libpng-dev \
     libjpeg-turbo-dev \
     libwebp-dev \
     libzip-dev \
     unzip \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
-    && docker-php-ext-install -j$(nproc) gd pdo_sqlite zip
+    && docker-php-ext-install -j$(nproc) gd pdo_sqlite pdo_pgsql zip
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

@@ -16,7 +16,7 @@ if [ -z "${JWT_SECRET:-}" ] && ! grep -q '^JWT_SECRET=.\+' .env; then
 fi
 
 mkdir -p database storage/app/public
-if [ ! -f database/database.sqlite ]; then
+if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ] && [ ! -f database/database.sqlite ]; then
     touch database/database.sqlite
 fi
 
