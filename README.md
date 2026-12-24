@@ -97,6 +97,8 @@ Codelab modul 3 dan 4 menggunakan starter project dari asisten laboratorium. Rep
 * **Asynchronous JS**: `async/await` + `Promise.all()` untuk batch request efisien.
 * **Laravel Eloquent**: Relasi `belongsTo`/`hasMany`, API Resource, Form Request validation.
 * **Inertia.js v3**: SPA tanpa kompleksitas — server-side routing + client-side rendering.
+* **JWT & RBAC**: Autentikasi stateless JWT, middleware role (`user`, `creator`, `admin`), dan upload file `Storage`.
+* **Frontend Integration & Deploy**: Vite multi-page Vanilla JS terhubung ke Laravel API lewat `.env` & CORS (`branch master`).
 
 ---
 
@@ -105,8 +107,8 @@ Codelab modul 3 dan 4 menggunakan starter project dari asisten laboratorium. Rep
 - [x] **Modul 2**: JavaScript ES6+, DOM Manipulation, REST API Fetch.
 - [x] **Modul 3**: OOP PHP — Class, Encapsulation, Relasi Objek.
 - [x] **Modul 4**: Laravel, Eloquent ORM, REST API.
-- [ ] **Modul 5**: *(Menunggu jadwal praktikum)*
-- [ ] **Modul 6**: *(Menunggu jadwal praktikum)*
+- [x] **Modul 5**: JWT Authentication, RBAC, File Upload & Ownership Validation.
+- [x] **Modul 6**: Integrasi Frontend (Vite + CORS + Env), Dokumentasi & Deployment.
 
 ---
 
