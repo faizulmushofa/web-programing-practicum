@@ -24,14 +24,14 @@ class CreatorSeeder extends Seeder
                 'contents' => [
                     [
                         'title' => 'Petualangan Langit',
-                        'url_image' => 'https://media.kitsu.app/anime/poster_images/472/medium.jpg',
+                        'url_image' => 'https://pwinozbcqdnqdfegaiaw.supabase.co/storage/v1/object/public/covers/thumbnails/petualangan-langit.jpg',
                         'rating' => 88.5,
                         'episodes' => 12,
                         'status' => 'ongoing',
                     ],
                     [
                         'title' => 'Misteri Kota Tua',
-                        'url_image' => 'https://media.kitsu.app/anime/poster_images/11339/medium.jpg',
+                        'url_image' => 'https://pwinozbcqdnqdfegaiaw.supabase.co/storage/v1/object/public/covers/thumbnails/misteri-kota-tua.jpg',
                         'rating' => 82.0,
                         'episodes' => 24,
                         'status' => 'finished',
@@ -44,14 +44,14 @@ class CreatorSeeder extends Seeder
                 'contents' => [
                     [
                         'title' => 'Samurai Nusantara',
-                        'url_image' => 'https://media.kitsu.app/anime/poster_images/181/medium.jpg',
+                        'url_image' => 'https://pwinozbcqdnqdfegaiaw.supabase.co/storage/v1/object/public/covers/thumbnails/samurai-nusantara.jpg',
                         'rating' => 91.2,
                         'episodes' => 26,
                         'status' => 'finished',
                     ],
                     [
                         'title' => 'Akademi Sihir',
-                        'url_image' => 'https://media.kitsu.app/anime/poster_images/7115/medium.jpg',
+                        'url_image' => 'https://pwinozbcqdnqdfegaiaw.supabase.co/storage/v1/object/public/covers/thumbnails/akademi-sihir.jpg',
                         'rating' => 79.4,
                         'episodes' => 10,
                         'status' => 'current',
