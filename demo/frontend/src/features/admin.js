@@ -1,4 +1,4 @@
-import { escapeHtml } from '../api/client.js';
+import { escapeHtml, fetchAllPages } from '../api/client.js';
 import { mediaApi, roleApi, userApi } from '../api/endpoints.js';
 import { state, userRoleName } from '../state.js';
 import { confirmAction } from './confirm.js';
@@ -60,8 +60,10 @@ export async function renderAdminPage(onCatalogChanged) {
     }
 
     async function renderUsersTab() {
-        const [usersRes, rolesRes] = await Promise.all([userApi.list(), roleApi.list()]);
-        const users = usersRes.data || [];
+        const [users, rolesRes] = await Promise.all([
+            fetchAllPages((page) => userApi.list(page)),
+            roleApi.list(),
+        ]);
         const roles = rolesRes.data || [];
 
         container.innerHTML = `

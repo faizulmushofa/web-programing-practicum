@@ -1,4 +1,4 @@
-import { escapeHtml, normalizeImageUrl } from '../api/client.js';
+import { escapeHtml, fetchAllPages, normalizeImageUrl } from '../api/client.js';
 import { state, userRoleName } from '../state.js';
 import { confirmAction } from './confirm.js';
 import { openWorkspace, setWorkspaceStatus } from './workspace.js';
@@ -16,24 +16,9 @@ function cleanFormData(form) {
 export async function renderMediaManagerInto(container, setStatus, api, onCatalogChanged) {
     let editingId = null;
 
-    async function fetchAllItems() {
-        const items = [];
-        let page = 1;
-        let lastPage = 1;
-
-        do {
-            const res = await api.list(page);
-            items.push(...(res.data || []));
-            lastPage = res.meta?.last_page || 1;
-            page += 1;
-        } while (page <= lastPage);
-
-        return items;
-    }
-
     async function render() {
         try {
-            const items = await fetchAllItems();
+            const items = await fetchAllPages((page) => api.list(page));
 
             container.innerHTML = `
                 <form id="media-manager-form" class="mb-6 grid gap-3 sm:grid-cols-2 border border-white/20 p-4 bg-surface">

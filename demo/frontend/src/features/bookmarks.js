@@ -1,4 +1,4 @@
-import { escapeHtml, normalizeImageUrl } from '../api/client.js';
+import { escapeHtml, fetchAllPages, normalizeImageUrl } from '../api/client.js';
 import { bookmarkApi } from '../api/endpoints.js';
 import { state } from '../state.js';
 import { confirmAction } from './confirm.js';
@@ -58,8 +58,7 @@ export async function renderBookmarksPage() {
     container.innerHTML = '<p class="text-center text-gray-400 text-sm">Loading...</p>';
 
     try {
-        const res = await bookmarkApi.list(state.currentUser.id);
-        const items = res.data || [];
+        const items = await fetchAllPages((page) => bookmarkApi.list(state.currentUser.id, page));
 
         container.innerHTML = items.length
             ? `<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">${items.map((item) => `

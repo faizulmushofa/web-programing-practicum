@@ -63,3 +63,18 @@ export async function apiFetch(path, options = {}) {
 
     return json;
 }
+
+export async function fetchAllPages(fetchPage) {
+    const items = [];
+    let page = 1;
+    let lastPage = 1;
+
+    do {
+        const res = await fetchPage(page);
+        items.push(...(res.data || []));
+        lastPage = res.meta?.last_page || 1;
+        page += 1;
+    } while (page <= lastPage);
+
+    return items;
+}
