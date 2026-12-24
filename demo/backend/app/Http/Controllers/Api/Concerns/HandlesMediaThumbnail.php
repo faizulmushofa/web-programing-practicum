@@ -9,9 +9,14 @@ use Illuminate\Support\Str;
 
 trait HandlesMediaThumbnail
 {
+    private function mediaDisk(): string
+    {
+        return (string) config('filesystems.media_disk', 'public');
+    }
+
     /**
-     * Ekstrak data tervalidasi; jika ada file thumbnail, simpan ke disk public
-     * dan tulis path-nya ke kolom url_image.
+     * Ekstrak data tervalidasi; jika ada file thumbnail, simpan ke disk media
+     * (default 'public', atau 's3' untuk Supabase Storage) dan tulis path-nya ke url_image.
      *
      * @return array{0: array<string, mixed>, 1: ?string}
      */
@@ -21,7 +26,7 @@ trait HandlesMediaThumbnail
         $storedPath = null;
 
         if ($request->hasFile('thumbnail')) {
-            $storedPath = $request->file('thumbnail')->store('thumbnails', 'public');
+            $storedPath = $request->file('thumbnail')->store('thumbnails', $this->mediaDisk());
             $data['url_image'] = $storedPath;
         }
 
@@ -34,7 +39,6 @@ trait HandlesMediaThumbnail
             return;
         }
 
-        Storage::disk('public')->delete($urlOrPath);
+        Storage::disk($this->mediaDisk())->delete($urlOrPath);
     }
 }
-

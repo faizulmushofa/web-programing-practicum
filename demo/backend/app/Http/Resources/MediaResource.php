@@ -42,6 +42,6 @@ class MediaResource extends JsonResource
             return $this->url_image;
         }
 
-        return Storage::disk('public')->url($this->url_image);
+        return Storage::disk((string) config('filesystems.media_disk', 'public'))->url($this->url_image);
     }
 }
