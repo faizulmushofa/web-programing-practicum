@@ -18,7 +18,7 @@ class MediaController extends Controller
 
     public function index(): AnonymousResourceCollection
     {
-        return MediaResource::collection(Media::paginate(10));
+        return MediaResource::collection(Media::latest('id')->paginate(10));
     }
 
     public function store(StoreMediaRequest $request): JsonResponse

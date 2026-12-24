@@ -16,10 +16,24 @@ function cleanFormData(form) {
 export async function renderMediaManagerInto(container, setStatus, api, onCatalogChanged) {
     let editingId = null;
 
+    async function fetchAllItems() {
+        const items = [];
+        let page = 1;
+        let lastPage = 1;
+
+        do {
+            const res = await api.list(page);
+            items.push(...(res.data || []));
+            lastPage = res.meta?.last_page || 1;
+            page += 1;
+        } while (page <= lastPage);
+
+        return items;
+    }
+
     async function render() {
         try {
-            const res = await api.list();
-            const items = res.data || [];
+            const items = await fetchAllItems();
 
             container.innerHTML = `
                 <form id="media-manager-form" class="mb-6 grid gap-3 sm:grid-cols-2 border border-white/20 p-4 bg-surface">
