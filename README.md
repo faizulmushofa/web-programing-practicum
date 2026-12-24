@@ -35,7 +35,7 @@ Seluruh materi, tugas codelab, dan implementasi demo disusun modular per modul:
 | **02** | **JavaScript & REST API**<br>ES6+, DOM Manipulation, Event Handling, Async/Await | [`Modul 2`](Materi/Modul_2_WEB.pdf) | [`codelab_2`](Code/Codelab/codelab_2)<br><sub>Portfolio Web + PokeAPI Explorer</sub> | [`Demo2`](Code/Demo/Demo2)<br><sub>FlipPlay — Vanilla JS + Tailwind</sub> | ✅ Selesai |
 | **03** | **Object-Oriented PHP**<br>Class, Encapsulation, State Method, Object Association | [`Modul 3`](Materi/Modul_3_WEB.pdf) | [`codelab_3`](Code/Codelab/codelab_3)<br><sub>Sistem Perpustakaan OOP PHP</sub> | [`Demo3`](Code/Demo/Demo3)<br><sub>FlipPlay — Native PHP Backend + UI</sub> | ✅ Selesai |
 | **04** | **Laravel Framework & REST API**<br>Eloquent ORM, Relationship, Form Request, API Resource | [`Modul 4`](Materi/Modul_4_WEB.pdf) | [`codelab_4`](Code/Codelab/codelab_4)<br><sub>REST API Perpustakaan (Laravel 11)</sub> | [`Demo4`](Code/Demo/Demo4)<br><sub>FlipPlay — Laravel + Inertia + React</sub> | ✅ Selesai |
-| **05** | *Topik Lanjutan Modul 5* | [`Modul 5`](Materi/Modul_5_WEB.pdf) | *Menunggu jadwal* | *Menunggu jadwal* | ⏳ Segera |
+| **05** | **JWT Auth, RBAC & Fullstack Integration**<br>JWT Authentication, Role & Permission, File Upload, Vite Frontend | [`Modul 5`](Materi/Modul_5_WEB.pdf) | [`codelab_5`](Code/Codelab/codelab_5)<br><sub>REST API Perpustakaan (JWT + Role)</sub> | [`Demo5 (branch master)`](../../tree/master/demo)<br><sub>FlipPlay — Laravel API + Vite Frontend</sub> | ✅ Selesai |
 | **06** | *Topik Lanjutan Modul 6* | [`Modul 6`](Materi/Modul_6_WEB.pdf) | *Menunggu jadwal* | *Menunggu jadwal* | ⏳ Segera |
 
 > 💡 **Catatan Codelab 3 & 4**: Merupakan penyelesaian tugas dari starter repository resmi asisten lab. Detail repositori asal dicantumkan di README masing-masing folder ([`codelab_3`](Code/Codelab/codelab_3#readme) & [`codelab_4`](Code/Codelab/codelab_4#readme)).
@@ -59,12 +59,19 @@ Pemrograman_Web/Lab/
     │   ├── codelab_1/             # Modul 1 — HTML Semantik + Tailwind Modern Blue
     │   ├── codelab_2/             # Modul 2 — Portfolio + PokeAPI
     │   ├── codelab_3/             # Modul 3 — OOP PHP Library System
-    │   └── codelab_4/             # Modul 4 — Laravel REST API Perpustakaan
+    │   ├── codelab_4/             # Modul 4 — Laravel REST API Perpustakaan
+    │   └── codelab_5/             # Modul 5 — Laravel REST API + JWT Auth
     └── Demo/                      # Demonstrasi proyek mandiri
         ├── Demo1/                 # FlipPlay — Dark Theme Landing Page
         ├── Demo2/                 # FlipPlay — Tailwind + Vanilla JS
         ├── Demo3/                 # FlipPlay — PHP Backend + Frontend
-        └── Demo4/                 # FlipPlay — Laravel + Inertia + React
+        ├── Demo4/                 # FlipPlay — Laravel + Inertia + React
+        └── Demo5 -> branch master # FlipPlay — Laravel API + Vite Frontend (deploy)
+
+Branch `master` (khusus deploy Demo terbaru):
+demo/
+├── backend/                       # FlipPlay — Laravel REST API (JWT + RBAC + Roles)
+└── frontend/                      # FlipPlay — Vite + Tailwind v4 + Vanilla JS
 ```
 
 ---
