@@ -1,0 +1,59 @@
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api').replace(/\/$/, '');
+const BACKEND_ORIGIN = new URL(API_BASE_URL, window.location.origin).origin;
+const TOKEN_KEY = 'flipplay_token';
+
+export function getToken() {
+    return localStorage.getItem(TOKEN_KEY) || '';
+}
+
+export function setToken(token) {
+    if (token) {
+        localStorage.setItem(TOKEN_KEY, token);
+    } else {
+        localStorage.removeItem(TOKEN_KEY);
+    }
+}
+
+export function normalizeImageUrl(url) {
+    if (!url) return '/images/anime.jpeg';
+    try {
+        const parsed = new URL(url, window.location.origin);
+        if (parsed.pathname.startsWith('/storage/')) {
+            return `${BACKEND_ORIGIN}${parsed.pathname}`;
+        }
+    } catch {
+        // biarkan apa adanya
+    }
+    return url;
+}
+
+export function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+export async function apiFetch(path, options = {}) {
+    const headers = { Accept: 'application/json', ...(options.headers || {}) };
+    const token = getToken();
+
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
+    }
+
+    if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+    }
+
+    const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+    const json = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        const firstError = json?.errors ? Object.values(json.errors).flat()[0] : null;
+        throw new Error(firstError || json?.message || `Request failed (${response.status})`);
+    }
+
+    return json;
+}

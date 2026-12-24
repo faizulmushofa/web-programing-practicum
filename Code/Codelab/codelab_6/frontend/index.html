@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Katalog Buku Perpustakaan</title>
+    <link rel="stylesheet" href="./src/style/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="page-header">
+        <div>
+          <h1>Perpustakaan</h1>
+          <p class="subtitle">Katalog Buku — Integrasi Frontend ke REST API Laravel</p>
+        </div>
+        <button type="button" id="refresh-books" class="btn-secondary">Muat Ulang</button>
+      </header>
+
+      <section class="card auth-card">
+        <div id="auth-guest">
+          <h2>Login Akun</h2>
+          <form id="login-form" class="login-form" novalidate>
+            <div class="field">
+              <label for="login-email">Email</label>
+              <input
+                id="login-email"
+                type="email"
+                name="email"
+                placeholder="admin@perpustakaan.test"
+                autocomplete="email"
+              />
+              <p id="error-email" class="error-text" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input
+                id="login-password"
+                type="password"
+                name="password"
+                placeholder="Masukkan password"
+                autocomplete="current-password"
+              />
+              <p id="error-password" class="error-text" role="alert"></p>
+            </div>
+
+            <div class="login-actions">
+              <button type="submit" id="login-btn" class="btn-primary">Login</button>
+            </div>
+          </form>
+          <div id="login-status" class="status-banner" hidden></div>
+        </div>
+
+        <div id="auth-user" class="auth-user" hidden>
+          <div class="user-summary">
+            <span>Login sebagai <strong id="user-name"></strong></span>
+            <span id="user-role" class="badge"></span>
+          </div>
+          <button type="button" id="logout-btn" class="btn-secondary">Logout</button>
+        </div>
+      </section>
+
+      <section id="workspace-layout" class="layout layout--single">
+        <article id="book-form-card" class="card" hidden>
+          <h2>Tambah Buku</h2>
+          <form id="book-form" novalidate>
+            <div class="field">
+              <label for="title">Judul Buku</label>
+              <input
+                id="title"
+                type="text"
+                name="title"
+                placeholder="Contoh: Laut Bercerita"
+              />
+              <p id="error-title" class="error-text" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="author">Penulis</label>
+              <input
+                id="author"
+                type="text"
+                name="author"
+                placeholder="Contoh: Leila S. Chudori"
+              />
+              <p id="error-author" class="error-text" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="file_path">Sampul Buku (Opsional)</label>
+              <input
+                id="file_path"
+                type="file"
+                name="file_path"
+                accept="image/jpeg,image/png,image/webp"
+              />
+              <p id="error-file_path" class="error-text" role="alert"></p>
+            </div>
+
+            <div id="form-status" class="status-banner" hidden></div>
+
+            <button type="submit" id="submit-btn" class="btn-primary">Simpan Buku</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="catalog-header">
+            <h2>Katalog Buku</h2>
+            <span id="book-count" class="count-badge"></span>
+          </div>
+          <div id="catalog-status" class="status-banner" hidden></div>
+          <div id="book-list" class="book-list"></div>
+        </article>
+      </section>
+    </main>
+
+    <script type="module" src="./src/script/main.js"></script>
+  </body>
+</html>

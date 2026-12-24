@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flip Play — Bookmarks</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-background">
+
+    <!--Header Navigation-->
+    <header class="bg-surface sticky top-0 z-40">
+        <nav class="relative flex items-center justify-between py-4 px-4 text-text">
+            <a href="/index.html" class="flex items-center gap-2">
+                <img src="/images/logo.jpeg" alt="Flip Play logo" class="w-8 h-8 object-cover rounded-2xl">
+                <span>Flip Play</span>
+            </a>
+
+            <button
+                id="menu-button"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                class="md:hidden p-2 hover:text-card"
+            >
+                <i data-lucide="menu"></i>
+            </button>
+
+            <div
+                id="mobile-menu"
+                class="hidden absolute left-0 right-0 top-full z-10 bg-surface px-4 pb-4 md:static md:flex md:items-center md:gap-8 md:bg-transparent md:p-0"
+            >
+                <ul class="flex flex-col gap-4 md:flex-row">
+                    <li><a href="/index.html" class="hover:text-card">Home</a></li>
+                    <li><a href="/discover.html" class="hover:text-card">Discover</a></li>
+                    <li><a href="/contact.html" class="hover:text-card">Contact</a></li>
+                </ul>
+
+                <div id="guest-actions" class="mt-4 flex gap-2 md:mt-0">
+                    <a href="/login.html" class="px-3 py-2 bg-card text-background hover:bg-background hover:text-white">Sign in</a>
+                    <a href="/register.html" class="border px-5 py-2 hover:bg-card hover:text-background">Register</a>
+                </div>
+
+                <div id="user-actions" class="hidden relative mt-4 md:mt-0">
+                    <button id="profile-menu-button" type="button" aria-expanded="false" class="flex items-center gap-2 border border-white/30 px-3 py-2 text-sm hover:border-card">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                        <span id="user-badge" class="text-gray-200"></span>
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                    <div id="profile-dropdown" class="hidden absolute right-0 top-full mt-2 w-48 z-20 bg-surface border border-white/20 py-1">
+                        <a id="open-bookmarks-btn" href="/bookmarks.html" class="block px-4 py-2 text-sm text-card hover:bg-card hover:text-background">Bookmarks</a>
+                        <a id="open-studio-btn" href="/studio.html" class="hidden block px-4 py-2 text-sm hover:bg-card hover:text-background">Studio</a>
+                        <a id="open-admin-btn" href="/admin.html" class="hidden block px-4 py-2 text-sm hover:bg-card hover:text-background">Admin</a>
+                        <div class="my-1 border-t border-white/10"></div>
+                        <button id="logout-btn" type="button" class="w-full text-left px-4 py-2 text-sm text-red-300 hover:bg-red-500 hover:text-white">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-6xl mx-auto text-white mt-12 px-6">
+        <h1 class="text-4xl font-bold text-center">My Bookmarks</h1>
+        <p class="mt-2 text-center text-gray-400">Saved stories in your personal collection.</p>
+        <p id="bookmarks-status" class="hidden mt-6 text-center text-sm text-red-400"></p>
+        <div id="bookmarks-page" class="mt-8"></div>
+    </main>
+
+    <footer class="max-w-6xl mx-auto text-white mt-12 border-t border-white/20 px-6 py-8">
+        <div class="flex flex-col md:flex-row justify-between gap-6">
+            <div>
+                <h2 class="text-xl font-bold">Flip Play</h2>
+                <p class="mt-2 text-gray-400">Your stories, one place.</p>
+            </div>
+
+            <nav class="flex gap-4 text-gray-300">
+                <a href="/index.html" class="hover:text-white">Home</a>
+                <a href="/discover.html" class="hover:text-white">Discover</a>
+                <a href="/contact.html" class="hover:text-white">Contact</a>
+            </nav>
+        </div>
+
+        <div class="mt-6 border-t pt-4 text-sm text-gray-400">
+            &copy; 2026 Flip Play. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Workspace Modal (Media Detail / Admin) -->
+    <div id="workspace-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+        <div class="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-surface border border-white/20 p-6 text-white">
+            <div class="flex items-center justify-between mb-4 border-b border-white/20 pb-3">
+                <h3 id="workspace-title" class="text-xl font-bold">Workspace</h3>
+                <button id="close-workspace-modal" type="button" class="text-2xl leading-none text-gray-400 hover:text-white">&times;</button>
+            </div>
+            <p id="workspace-status" class="hidden mb-4 text-sm"></p>
+            <div id="workspace-body"></div>
+        </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
