@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "f11a9a10-0005-4000-8000-flipmodul5demo",
-    "name": "FlipPlay Modul 5 - JWT, RBAC (user/creator/admin), Creator Studio & Upload",
-    "description": "# FlipPlay Modul 5 — JWT, RBAC, Creator Studio & File Upload\n\nCollection pengujian Demo Modul 5 (lanjutan Modul 4).\n\n## Variable\nHanya satu variable: **`base_url`** = `http://localhost:8000`.\nUbah nilai ini bila port/host server berbeda.\n\nToken **tidak** memakai variable — isi manual di header `Authorization` tiap request\n(salin dari response Login).\n\n## 3 role\n| Role | Akses Creator Studio |\n|---|---|\n| `admin` | **Semua** konten creator (lihat, edit, hapus) |\n| `creator` | Hanya konten miliknya sendiri |\n| `user` | Ditolak (403) |\n\n## Prasyarat\n1. `php artisan migrate:fresh --seed` (5 akun + konten 2 creator)\n2. `php artisan storage:link`\n3. `php artisan serve` (port 8000)\n4. `.env`: `APP_URL=http://localhost:8000`, `CACHE_STORE=database` (bukan `array`).\n\n## Akun uji (semua password `password123`)\n| Email | Role |\n|---|---|\n| `admin@gmail.com` | admin |\n| `user1@gmail.com` | user |\n| `user2@gmail.com` | user |\n| `creator1@gmail.com` | creator |\n| `creator2@gmail.com` | creator |\n\n## Cara pakai\n1. Jalankan **Auth → Login Admin**. Salin nilai `token` dari response.\n2. Buka request di folder **Creator Studio (ADMIN)**, ganti `Bearer <token_admin>`\n   dengan `Bearer <token hasil login>`.\n3. Ulangi untuk **Login Creator1** → folder **CREATOR1**, dan **Login User** → folder **USER**.\n\n> JANGAN menjalankan **Logout** sebelum folder Creator Studio diuji.\n",
+    "name": "FlipPlay API - JWT, RBAC (user/creator/admin), Creator Studio & Admin",
+    "description": "# FlipPlay API — JWT, RBAC, Creator Studio, Bookmark & Admin\n\nCollection pengujian API FlipPlay (Modul 5 & Modul 6).\n\n## Variable\n- **`base_url`** = `http://localhost:8000` (ubah jika port/host berbeda).\n\nSalin nilai `token` dari response Login ke header `Authorization: Bearer <token>`.\n\n## Hak Akses 3 Role\n| Role | Hak Akses |\n|---|---|\n| `user` | Lihat katalog publik/creator, kelola bookmark miliknya sendiri |\n| `creator` | Semua hak `user` + kelola konten miliknya sendiri di Creator Studio |\n| `admin` | Akses penuh: kelola `users`, lihat `roles`, kelola katalog publik `/api/media`, semua konten creator, dan semua bookmark |\n\n## Akun Seeder (password: `password123`)\n| Email | Role |\n|---|---|\n| `admin@gmail.com` | `admin` |\n| `creator1@gmail.com` | `creator` |\n| `creator2@gmail.com` | `creator` |\n| `user1@gmail.com` | `user` |\n| `user2@gmail.com` | `user` |\n\n> JANGAN menjalankan **Logout** sebelum pengujian endpoint protected selesai.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -10,7 +10,7 @@
       "name": "Auth",
       "item": [
         {
-          "name": "Register (valid) - 201",
+          "name": "Register (role user default) - 201",
           "request": {
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
@@ -19,11 +19,20 @@
           }
         },
         {
-          "name": "Register (role:creator harus diabaikan) - 201 lalu role=user",
+          "name": "Register (role creator) - 201",
           "request": {
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sneaky\",\n  \"email\": \"sneaky@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"creator\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Creator Baru\",\n  \"email\": \"creatorbaru@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"creator\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Register (role admin ditolak) - 422",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sneaky Admin\",\n  \"email\": \"sneaky@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"admin\"\n}" },
             "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
           }
         },
@@ -37,7 +46,7 @@
           }
         },
         {
-          "name": "Login Admin - 200 (salin token ke header folder ADMIN)",
+          "name": "Login Admin - 200",
           "request": {
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
@@ -46,7 +55,7 @@
           }
         },
         {
-          "name": "Login Creator1 - 200 (salin token ke header folder CREATOR1)",
+          "name": "Login Creator1 - 200",
           "request": {
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
@@ -55,16 +64,7 @@
           }
         },
         {
-          "name": "Login Creator2 - 200",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"creator2@gmail.com\",\n  \"password\": \"password123\"\n}" },
-            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
-          }
-        },
-        {
-          "name": "Login User - 200 (salin token ke header folder USER)",
+          "name": "Login User1 - 200",
           "request": {
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
@@ -90,7 +90,7 @@
           }
         },
         {
-          "name": "Me (Bearer token) - 200, cek email",
+          "name": "Me (Bearer token) - 200",
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token>" }],
@@ -108,10 +108,10 @@
       ]
     },
     {
-      "name": "Public - Katalog Media",
+      "name": "Media Katalog (Public Read & Admin Write)",
       "item": [
         {
-          "name": "GET media (public) - 200",
+          "name": "List semua media (public) - 200",
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
@@ -119,18 +119,70 @@
           }
         },
         {
-          "name": "POST media tanpa token (protected) - 401",
+          "name": "Show detail media (public, id=1) - 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/media/1", "host": ["{{base_url}}"], "path": ["api", "media", "1"] }
+          }
+        },
+        {
+          "name": "Create media tanpa token - 401",
           "request": {
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
             "body": { "mode": "raw", "raw": "{\n  \"title\": \"Tanpa Token\"\n}" },
             "url": { "raw": "{{base_url}}/api/media", "host": ["{{base_url}}"], "path": ["api", "media"] }
           }
+        },
+        {
+          "name": "Create media sebagai user biasa - 403",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_user>" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Ditolak User\"\n}" },
+            "url": { "raw": "{{base_url}}/api/media", "host": ["{{base_url}}"], "path": ["api", "media"] }
+          }
+        },
+        {
+          "name": "Create media sebagai admin (url_image atau thumbnail) - 201",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_admin>" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Media Baru Admin", "type": "text" },
+                { "key": "url_image", "value": "https://media.kitsu.app/anime/poster_images/12/medium.jpg", "type": "text" },
+                { "key": "rating", "value": "88", "type": "text" },
+                { "key": "episodes", "value": "12", "type": "text" },
+                { "key": "status", "value": "ongoing", "type": "text" }
+              ]
+            },
+            "url": { "raw": "{{base_url}}/api/media", "host": ["{{base_url}}"], "path": ["api", "media"] }
+          }
+        },
+        {
+          "name": "Update media sebagai admin (id=1) - 200",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_admin>" }],
+            "body": { "mode": "raw", "raw": "{\n  \"rating\": 90\n}" },
+            "url": { "raw": "{{base_url}}/api/media/1", "host": ["{{base_url}}"], "path": ["api", "media", "1"] }
+          }
+        },
+        {
+          "name": "Delete media sebagai admin (ganti id) - 200",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_admin>" }],
+            "url": { "raw": "{{base_url}}/api/media/11", "host": ["{{base_url}}"], "path": ["api", "media", "11"] }
+          }
         }
       ]
     },
     {
-      "name": "Creator Studio (ADMIN - semua konten)",
+      "name": "Creator Studio (ADMIN - semua konten creator)",
       "item": [
         {
           "name": "List semua konten creator - 200 (4 item)",
@@ -171,7 +223,7 @@
           }
         },
         {
-          "name": "Create content + thumbnail (form-data) - 201 (catat id)",
+          "name": "Create content + thumbnail (form-data) - 201",
           "request": {
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_creator>" }],
@@ -193,7 +245,7 @@
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "description", "value": "tanpa judul", "type": "text" }
+                { "key": "rating", "value": "80", "type": "text" }
               ]
             },
             "url": { "raw": "{{base_url}}/api/creator/contents", "host": ["{{base_url}}"], "path": ["api", "creator", "contents"] }
@@ -223,7 +275,7 @@
           }
         },
         {
-          "name": "Update konten sendiri (id=7, POST + _method=PATCH + thumbnail baru) - 200",
+          "name": "Update konten sendiri (id=7, POST + _method=PATCH) - 200",
           "request": {
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_creator>" }],
@@ -282,7 +334,7 @@
       "name": "Bookmark / Koleksi User (media_user)",
       "item": [
         {
-          "name": "Bookmark user1 (id=2) - 200 (4 item dari seeder)",
+          "name": "Bookmark user1 sendiri (id=2) - 200",
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_user>" }],
@@ -290,7 +342,7 @@
           }
         },
         {
-          "name": "Bookmark user2 (id=3) - 200 (4 item dari seeder)",
+          "name": "Bookmark user lain (id=3) sebagai user1 - 403",
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_user>" }],
@@ -327,6 +379,77 @@
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": { "raw": "{{base_url}}/api/users/2/media", "host": ["{{base_url}}"], "path": ["api", "users", "2", "media"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin - Users & Roles",
+      "item": [
+        {
+          "name": "List roles (admin) - 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_admin>" }],
+            "url": { "raw": "{{base_url}}/api/roles", "host": ["{{base_url}}"], "path": ["api", "roles"] }
+          }
+        },
+        {
+          "name": "Show role detail (admin, id=2) - 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_admin>" }],
+            "url": { "raw": "{{base_url}}/api/roles/2", "host": ["{{base_url}}"], "path": ["api", "roles", "2"] }
+          }
+        },
+        {
+          "name": "List roles sebagai user biasa - 403",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_user>" }],
+            "url": { "raw": "{{base_url}}/api/roles", "host": ["{{base_url}}"], "path": ["api", "roles"] }
+          }
+        },
+        {
+          "name": "List users (admin) - 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_admin>" }],
+            "url": { "raw": "{{base_url}}/api/users", "host": ["{{base_url}}"], "path": ["api", "users"] }
+          }
+        },
+        {
+          "name": "Create user (admin) - 201",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_admin>" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"User Dibuat Admin\",\n  \"email\": \"admincreated@example.com\",\n  \"password\": \"password123\",\n  \"role_id\": 2\n}" },
+            "url": { "raw": "{{base_url}}/api/users", "host": ["{{base_url}}"], "path": ["api", "users"] }
+          }
+        },
+        {
+          "name": "Show user detail (admin, id=2) - 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_admin>" }],
+            "url": { "raw": "{{base_url}}/api/users/2", "host": ["{{base_url}}"], "path": ["api", "users", "2"] }
+          }
+        },
+        {
+          "name": "Update user & role_id (admin, id=2) - 200",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_admin>" }],
+            "body": { "mode": "raw", "raw": "{\n  \"role_id\": 2\n}" },
+            "url": { "raw": "{{base_url}}/api/users/2", "host": ["{{base_url}}"], "path": ["api", "users", "2"] }
+          }
+        },
+        {
+          "name": "Delete user (admin, ganti id) - 200",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_admin>" }],
+            "url": { "raw": "{{base_url}}/api/users/6", "host": ["{{base_url}}"], "path": ["api", "users", "6"] }
           }
         }
       ]
