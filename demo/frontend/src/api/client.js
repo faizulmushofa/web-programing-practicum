@@ -16,6 +16,9 @@ export function setToken(token) {
 
 export function normalizeImageUrl(url) {
     if (!url) return '/images/anime.jpeg';
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+        return url;
+    }
     try {
         const parsed = new URL(url, window.location.origin);
         if (parsed.pathname.startsWith('/storage/')) {
