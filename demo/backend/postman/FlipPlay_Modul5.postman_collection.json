@@ -1,0 +1,338 @@
+{
+  "info": {
+    "_postman_id": "f11a9a10-0005-4000-8000-flipmodul5demo",
+    "name": "FlipPlay Modul 5 - JWT, RBAC (user/creator/admin), Creator Studio & Upload",
+    "description": "# FlipPlay Modul 5 — JWT, RBAC, Creator Studio & File Upload\n\nCollection pengujian Demo Modul 5 (lanjutan Modul 4).\n\n## Variable\nHanya satu variable: **`base_url`** = `http://localhost:8000`.\nUbah nilai ini bila port/host server berbeda.\n\nToken **tidak** memakai variable — isi manual di header `Authorization` tiap request\n(salin dari response Login).\n\n## 3 role\n| Role | Akses Creator Studio |\n|---|---|\n| `admin` | **Semua** konten creator (lihat, edit, hapus) |\n| `creator` | Hanya konten miliknya sendiri |\n| `user` | Ditolak (403) |\n\n## Prasyarat\n1. `php artisan migrate:fresh --seed` (5 akun + konten 2 creator)\n2. `php artisan storage:link`\n3. `php artisan serve` (port 8000)\n4. `.env`: `APP_URL=http://localhost:8000`, `CACHE_STORE=database` (bukan `array`).\n\n## Akun uji (semua password `password123`)\n| Email | Role |\n|---|---|\n| `admin@gmail.com` | admin |\n| `user1@gmail.com` | user |\n| `user2@gmail.com` | user |\n| `creator1@gmail.com` | creator |\n| `creator2@gmail.com` | creator |\n\n## Cara pakai\n1. Jalankan **Auth → Login Admin**. Salin nilai `token` dari response.\n2. Buka request di folder **Creator Studio (ADMIN)**, ganti `Bearer <token_admin>`\n   dengan `Bearer <token hasil login>`.\n3. Ulangi untuk **Login Creator1** → folder **CREATOR1**, dan **Login User** → folder **USER**.\n\n> JANGAN menjalankan **Logout** sebelum folder Creator Studio diuji.\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register (valid) - 201",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Tester Baru\",\n  \"email\": \"tester@example.com\",\n  \"password\": \"password123\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Register (role:creator harus diabaikan) - 201 lalu role=user",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sneaky\",\n  \"email\": \"sneaky@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"creator\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Register (email duplikat) - 422",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Dup\",\n  \"email\": \"tester@example.com\",\n  \"password\": \"password123\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Login Admin - 200 (salin token ke header folder ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"password123\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login Creator1 - 200 (salin token ke header folder CREATOR1)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"creator1@gmail.com\",\n  \"password\": \"password123\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login Creator2 - 200",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"creator2@gmail.com\",\n  \"password\": \"password123\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login User - 200 (salin token ke header folder USER)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"user1@gmail.com\",\n  \"password\": \"password123\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login (password salah) - 401",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"creator1@gmail.com\",\n  \"password\": \"salah\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Me (tanpa token) - 401",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/auth/me", "host": ["{{base_url}}"], "path": ["api", "auth", "me"] }
+          }
+        },
+        {
+          "name": "Me (Bearer token) - 200, cek email",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token>" }],
+            "url": { "raw": "{{base_url}}/api/auth/me", "host": ["{{base_url}}"], "path": ["api", "auth", "me"] }
+          }
+        },
+        {
+          "name": "Logout (Bearer token) - 200 [JALANKAN PALING AKHIR]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token>" }],
+            "url": { "raw": "{{base_url}}/api/auth/logout", "host": ["{{base_url}}"], "path": ["api", "auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public - Katalog Media",
+      "item": [
+        {
+          "name": "GET media (public) - 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/media", "host": ["{{base_url}}"], "path": ["api", "media"] }
+          }
+        },
+        {
+          "name": "POST media tanpa token (protected) - 401",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Tanpa Token\"\n}" },
+            "url": { "raw": "{{base_url}}/api/media", "host": ["{{base_url}}"], "path": ["api", "media"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Creator Studio (ADMIN - semua konten)",
+      "item": [
+        {
+          "name": "List semua konten creator - 200 (4 item)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_admin>" }],
+            "url": { "raw": "{{base_url}}/api/creator/contents", "host": ["{{base_url}}"], "path": ["api", "creator", "contents"] }
+          }
+        },
+        {
+          "name": "Show konten milik creator lain (id=9) - 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_admin>" }],
+            "url": { "raw": "{{base_url}}/api/creator/contents/9", "host": ["{{base_url}}"], "path": ["api", "creator", "contents", "9"] }
+          }
+        },
+        {
+          "name": "Update konten milik creator lain (id=9) - 200",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_admin>" }],
+            "body": { "mode": "raw", "raw": "{\n  \"rating\": 99\n}" },
+            "url": { "raw": "{{base_url}}/api/creator/contents/9", "host": ["{{base_url}}"], "path": ["api", "creator", "contents", "9"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Creator Studio (CREATOR1 - hanya miliknya)",
+      "item": [
+        {
+          "name": "List konten milik creator1 - 200 (2 item)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_creator>" }],
+            "url": { "raw": "{{base_url}}/api/creator/contents", "host": ["{{base_url}}"], "path": ["api", "creator", "contents"] }
+          }
+        },
+        {
+          "name": "Create content + thumbnail (form-data) - 201 (catat id)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_creator>" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Konten Baru Creator1", "type": "text" },
+                { "key": "thumbnail", "type": "file", "src": "postman/fixtures/thumbnail-valid.png" }
+              ]
+            },
+            "url": { "raw": "{{base_url}}/api/creator/contents", "host": ["{{base_url}}"], "path": ["api", "creator", "contents"] }
+          }
+        },
+        {
+          "name": "Create tanpa title - 422",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_creator>" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "description", "value": "tanpa judul", "type": "text" }
+              ]
+            },
+            "url": { "raw": "{{base_url}}/api/creator/contents", "host": ["{{base_url}}"], "path": ["api", "creator", "contents"] }
+          }
+        },
+        {
+          "name": "Create thumbnail .pdf (tipe salah) - 422",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_creator>" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "File PDF", "type": "text" },
+                { "key": "thumbnail", "type": "file", "src": "postman/fixtures/invalid-document.pdf" }
+              ]
+            },
+            "url": { "raw": "{{base_url}}/api/creator/contents", "host": ["{{base_url}}"], "path": ["api", "creator", "contents"] }
+          }
+        },
+        {
+          "name": "Show konten milik creator2 (id=9) - 403",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_creator>" }],
+            "url": { "raw": "{{base_url}}/api/creator/contents/9", "host": ["{{base_url}}"], "path": ["api", "creator", "contents", "9"] }
+          }
+        },
+        {
+          "name": "Update konten sendiri (id=7, POST + _method=PATCH + thumbnail baru) - 200",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_creator>" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "_method", "value": "PATCH", "type": "text" },
+                { "key": "title", "value": "Judul Diperbarui", "type": "text" },
+                { "key": "thumbnail", "type": "file", "src": "postman/fixtures/thumbnail-update.png" }
+              ]
+            },
+            "url": { "raw": "{{base_url}}/api/creator/contents/7", "host": ["{{base_url}}"], "path": ["api", "creator", "contents", "7"] }
+          }
+        },
+        {
+          "name": "Delete konten sendiri (id=7) - 200",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_creator>" }],
+            "url": { "raw": "{{base_url}}/api/creator/contents/7", "host": ["{{base_url}}"], "path": ["api", "creator", "contents", "7"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Creator Studio (USER - harus 403)",
+      "item": [
+        {
+          "name": "List contents sebagai user - 403",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_user>" }],
+            "url": { "raw": "{{base_url}}/api/creator/contents", "host": ["{{base_url}}"], "path": ["api", "creator", "contents"] }
+          }
+        },
+        {
+          "name": "Create content sebagai user - 403",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_user>" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Tidak boleh\"\n}" },
+            "url": { "raw": "{{base_url}}/api/creator/contents", "host": ["{{base_url}}"], "path": ["api", "creator", "contents"] }
+          }
+        },
+        {
+          "name": "List contents tanpa token - 401",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/creator/contents", "host": ["{{base_url}}"], "path": ["api", "creator", "contents"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookmark / Koleksi User (media_user)",
+      "item": [
+        {
+          "name": "Bookmark user1 (id=2) - 200 (4 item dari seeder)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_user>" }],
+            "url": { "raw": "{{base_url}}/api/users/2/media", "host": ["{{base_url}}"], "path": ["api", "users", "2", "media"] }
+          }
+        },
+        {
+          "name": "Bookmark user2 (id=3) - 200 (4 item dari seeder)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_user>" }],
+            "url": { "raw": "{{base_url}}/api/users/3/media", "host": ["{{base_url}}"], "path": ["api", "users", "3", "media"] }
+          }
+        },
+        {
+          "name": "Tambah bookmark media 10 ke user1 - 201",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_user>" }],
+            "url": { "raw": "{{base_url}}/api/users/2/media/10", "host": ["{{base_url}}"], "path": ["api", "users", "2", "media", "10"] }
+          }
+        },
+        {
+          "name": "Tambah bookmark yang sama lagi - 409 (duplikat)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_user>" }],
+            "url": { "raw": "{{base_url}}/api/users/2/media/10", "host": ["{{base_url}}"], "path": ["api", "users", "2", "media", "10"] }
+          }
+        },
+        {
+          "name": "Hapus bookmark media 10 dari user1 - 200",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer <token_user>" }],
+            "url": { "raw": "{{base_url}}/api/users/2/media/10", "host": ["{{base_url}}"], "path": ["api", "users", "2", "media", "10"] }
+          }
+        },
+        {
+          "name": "Bookmark tanpa token - 401",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/users/2/media", "host": ["{{base_url}}"], "path": ["api", "users", "2", "media"] }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" }
+  ]
+}
